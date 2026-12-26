@@ -1,6 +1,6 @@
 "use strict";
 
-/* ---------- छोटे औज़ार ---------- */
+/* ---------- Small helpers ---------- */
 const $ = (id) => document.getElementById(id);
 const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const shuffle = (list) => {
@@ -10,7 +10,7 @@ const shuffle = (list) => {
 };
 const starText = (n) => "★".repeat(n) + "☆".repeat(3 - n);
 
-/* स्कोर इसी फ़ोन/कंप्यूटर के ब्राउज़र में रहता है, कहीं भेजा नहीं जाता */
+/* Scores stay in this browser and are never sent anywhere */
 const KEY = "parth-mela";
 let save = {};
 try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { save = {}; }
@@ -27,35 +27,32 @@ function beep(freq, len = 0.12, type = "triangle") {
     g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + len);
     o.connect(g).connect(audio.destination);
     o.start(); o.stop(audio.currentTime + len);
-  } catch { /* आवाज़ न चले तो भी खेल चलेगा */ }
+  } catch { /* the game still works without sound */ }
 }
 const yay = () => [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, 0.18), i * 90));
 const oops = () => beep(160, 0.25, "sawtooth");
 
-/* ---------- स्टॉल ---------- */
+/* ---------- Home ---------- */
 const GAMES = [
-  { id: "battle", zone: "vs", icon: "🎈", name: "गुब्बारा जंग", about: "", c: "#e8467c", start: battle },
-  { id: "rope", zone: "vs", icon: "🪢", name: "दिमागी रस्साकशी", about: "", c: "#2f8fe8", start: rope },
-  { id: "ladder", zone: "brain", icon: "🪜", name: "ज्ञान की सीढ़ी", about: "12 सवाल चढ़ो, 1 करोड़ सिक्के जीतो", c: "#d99a00", start: ladder },
-  { id: "quiz", zone: "brain", icon: "🧠", name: "दिमाग की बत्ती", about: "GK, साइंस या गणित: अपना विषय चुनो", c: "#2f8fe8", start: quiz },
-  { id: "truth", zone: "brain", icon: "🕵️", name: "सच या झूठ", about: "9 सेकंड में झूठ पकड़ो", c: "#e8467c", start: truth },
-  { id: "match", zone: "brain", icon: "🧩", name: "जोड़ मिलाओ", about: "राजधानी, वैज्ञानिक, भिन्न और बहुत कुछ", c: "#1fae6b", start: match },
-  { id: "maths", zone: "brain", icon: "⚡", name: "गणित तूफ़ान", about: "60 सेकंड में कितने सवाल?", c: "#ff8a1f", start: maths },
-  { id: "memory", zone: "brain", icon: "🃏", name: "जोड़ी ढूँढो", about: "याद रखो कौन सा कार्ड कहाँ था", c: "#9a4fe0", start: memory },
-  { id: "cricket", zone: "fun", icon: "🏏", name: "छक्का मारो", about: "सही टाइम पर बल्ला घुमाओ, टारगेट पूरा करो", c: "#e8467c", start: cricket },
-  { id: "snake", zone: "fun", icon: "🐍", name: "भूखा साँप", about: "आम खाओ, अपनी पूँछ से बचो", c: "#1fae6b", start: snake },
-  { id: "draw", zone: "fun", icon: "🎨", name: "रंग मास्टर", about: "मज़ेदार चैलेंज पर चित्र बनाओ", c: "#d99a00", start: draw }
+  { id: "ladder", zone: "brain", icon: "🪜", name: "Knowledge Ladder", about: "Climb 12 questions, win 1 crore coins", c: "#d99a00", start: ladder },
+  { id: "quiz", zone: "brain", icon: "🧠", name: "Brain Quiz", about: "GK, science or maths: pick your topic", c: "#2f8fe8", start: quiz },
+  { id: "truth", zone: "brain", icon: "🕵️", name: "True or False", about: "Catch the fake fact in 9 seconds", c: "#e8467c", start: truth },
+  { id: "match", zone: "brain", icon: "🧩", name: "Match It", about: "Capitals, scientists, fractions and more", c: "#1fae6b", start: match },
+  { id: "maths", zone: "brain", icon: "⚡", name: "Maths Storm", about: "How many sums in 60 seconds?", c: "#ff8a1f", start: maths },
+  { id: "memory", zone: "brain", icon: "🃏", name: "Memory Cards", about: "Remember where each card was", c: "#9a4fe0", start: memory },
+  { id: "cricket", zone: "fun", icon: "🏏", name: "Hit a Six", about: "Time your swing and chase the target", c: "#e8467c", start: cricket },
+  { id: "snake", zone: "fun", icon: "🐍", name: "Hungry Snake", about: "Eat mangoes, don't bite your tail", c: "#1fae6b", start: snake },
+  { id: "draw", zone: "fun", icon: "🎨", name: "Colour Master", about: "Draw a funny challenge", c: "#d99a00", start: draw }
 ];
-const DAILY = { id: "daily", icon: "📅", name: "आज का चैलेंज", start: daily };
+const DAILY = { id: "daily", icon: "📅", name: "Today's Challenge", start: daily };
 
 function showHome() {
   const total = GAMES.reduce((s, g) => s + slot(g.id).stars, 0), max = GAMES.length * 3;
   $("totalStars").textContent = `${total} / ${max}`;
-  $("rank").textContent = total === max ? "🏆 मेला चैंपियन!" : total >= max * 0.66 ? "उस्ताद" : total >= max * 0.33 ? "खिलाड़ी" : "";
+  $("rank").textContent = total === max ? "🏆 Champion!" : total >= max * 0.66 ? "Expert" : total >= max * 0.33 ? "Player" : "";
   const played = save.daily && save.daily.day === dayKey(), streak = dailyStreak();
-  $("dailyText").textContent = (played ? "आज का हो गया, कल फिर आना!" : "5 नए सवाल, रोज़ सिर्फ़ एक मौका") + (streak ? ` 🔥 ${streak} दिन लगातार` : "");
-  const stars = (g) => `<span class="stars" aria-label="${slot(g.id).stars} सितारे">${starText(slot(g.id).stars)}</span>`;
-  $("vsLinks").innerHTML = GAMES.filter((g) => g.zone === "vs").map((g) => `<a class="btn" href="#${g.id}">${g.icon} ${g.name}</a>`).join("");
+  $("dailyText").textContent = (played ? "Done for today. Come back tomorrow!" : "5 new questions, one try a day") + (streak ? ` 🔥 ${streak}-day streak` : "");
+  const stars = (g) => `<span class="stars" aria-label="${slot(g.id).stars} stars">${starText(slot(g.id).stars)}</span>`;
   for (const zone of ["brain", "fun"]) $(zone).innerHTML = GAMES.filter((g) => g.zone === zone).map((g) => `
     <a class="stall" href="#${g.id}" style="--c:${g.c}">
       <div class="awning"></div>
@@ -65,12 +62,6 @@ function showHome() {
         ${stars(g)}
       </div>
     </a>`).join("");
-  const c = $("poster").getContext("2d");
-  c.clearRect(0, 0, 640, 300);
-  drawKid(c, 0, 150, 285, 1, { size: 2.2, throwing: true });
-  drawKid(c, 1, 490, 285, -1, { size: 2.2, throwing: true });
-  for (const [x, y, col] of [[262, 92, KIDS[0].shirt], [378, 92, KIDS[1].shirt]]) { c.fillStyle = col; c.beginPath(); c.arc(x, y, 24, 0, 7); c.fill(); c.fillStyle = "rgba(255,255,255,.7)"; c.beginPath(); c.arc(x - 8, y - 9, 6, 0, 7); c.fill(); }
-  bigText(c, "VS", 320, 200, 76);
 }
 
 let cleanup = null;
@@ -94,7 +85,7 @@ function route() {
 }
 window.addEventListener("hashchange", route);
 
-/* खेल खत्म: सितारे सेव करो और नतीजा दिखाओ */
+/* Game over: save the stars and show the result */
 function finish(id, stars, score, title, detail) {
   if (cleanup) cleanup();
   cleanup = null;
@@ -110,30 +101,30 @@ function finish(id, stars, score, title, detail) {
       <span class="stars">${starText(stars)}</span>
       <p class="big">${title}</p>
       <p>${detail}</p>
-      ${record ? "<p>🎉 नया रिकॉर्ड!</p>" : ""}
-      <div class="row"><button class="btn" id="again">फिर से खेलो</button><a class="btn plain" href="#">मेले में वापस</a></div>
+      ${record ? "<p>🎉 New record!</p>" : ""}
+      <div class="row"><button class="btn" id="again">Play again</button><a class="btn plain" href="#">All games</a></div>
     </div>`;
   $("again").onclick = () => open(GAMES.find((g) => g.id === id));
 }
 
-/* ---------- 1. क्रिकेट ---------- */
+/* ---------- Cricket ---------- */
 function cricket(stage) {
   const me = slot("cricket");
   const target = Math.min(20 + (me.wins || 0) * 3, 44);
   stage.innerHTML = `
     <div class="hud"><span id="cRuns"></span><span id="cBalls"></span><span id="cWkts"></span></div>
-    <canvas id="cv" width="720" height="400" aria-label="क्रिकेट मैदान"></canvas>
-    <div class="row"><button class="btn" id="hit">🏏 मारो!</button></div>
-    <p class="hint">गेंद जब पीले घेरे में आए तब मारो। स्पेस बटन या मैदान पर टैप भी चलेगा।</p>`;
+    <canvas id="cv" width="720" height="400" aria-label="Cricket ground"></canvas>
+    <div class="row"><button class="btn" id="hit">🏏 Hit!</button></div>
+    <p class="hint">Hit when the ball is in the yellow circle. You can also press Space or tap the ground.</p>`;
   const cv = $("cv"), c = cv.getContext("2d");
   const HITX = 170, GROUND = 320;
   let runs = 0, balls = 12, wkts = 3, state = "wait", clock = 0, speed = 0, x = 0;
-  let swung = -1, msg = `टारगेट ${target}`, shot = null, last = 0, raf, over = false;
+  let swung = -1, msg = `Target ${target}`, shot = null, last = 0, raf, over = false;
 
   const hud = () => {
-    $("cRuns").textContent = `रन ${runs} / ${target}`;
-    $("cBalls").textContent = `गेंद बाकी ${balls}`;
-    $("cWkts").textContent = "❤️".repeat(wkts) || "आउट";
+    $("cRuns").textContent = `Runs ${runs} / ${target}`;
+    $("cBalls").textContent = `Balls left ${balls}`;
+    $("cWkts").textContent = "❤️".repeat(wkts) || "Out";
   };
   const ballY = (px) => {
     if (px > 330) { const t = (620 - px) / 290; return 190 + (GROUND - 198) * t * t; }
@@ -145,13 +136,13 @@ function cricket(stage) {
   function swing() {
     if (over || state !== "ball" || swung >= 0) return;
     swung = 0;
-    const off = Math.abs(x - HITX) / speed * 1000; // कितने मिलीसेकंड का फ़र्क
+    const off = Math.abs(x - HITX) / speed * 1000; // timing error in milliseconds
     const r = off < 38 ? 6 : off < 75 ? 4 : off < 115 ? 2 : off < 150 ? 1 : 0;
-    if (!r) { msg = x > HITX ? "जल्दी मार दिया!" : "देर हो गई!"; return; }
+    if (!r) { msg = x > HITX ? "Too early!" : "Too late!"; return; }
     shot = { x, y: ballY(x), vx: 250 + r * 70, vy: -120 - r * 75 };
     beep(300 + r * 80, 0.1, "square");
     if (r === 6) yay();
-    settle(r, r === 6 ? "छक्का! 6" : r === 4 ? "चौका! 4" : `${r} रन`);
+    settle(r, r === 6 ? "SIX!" : r === 4 ? "FOUR!" : `${r} run${r > 1 ? "s" : ""}`);
   }
   function step(dt) {
     clock += dt;
@@ -162,8 +153,8 @@ function cricket(stage) {
     } else if (state === "ball") {
       x -= speed * dt;
       if (x < 78) {
-        if (Math.random() < 0.6) { wkts--; oops(); settle(0, "बोल्ड! 😮"); }
-        else settle(0, msg || "बच गए!");
+        if (Math.random() < 0.6) { wkts--; oops(); settle(0, "Bowled! 😮"); }
+        else settle(0, msg || "Phew, safe!");
       }
     } else if (state === "after") {
       if (shot) { shot.x += shot.vx * dt; shot.y += shot.vy * dt; shot.vy += 420 * dt; }
@@ -173,8 +164,8 @@ function cricket(stage) {
           const won = runs >= target;
           if (won) { me.wins = (me.wins || 0) + 1; }
           const stars = won ? 3 : runs >= target * 0.6 ? 2 : runs >= target * 0.25 ? 1 : 0;
-          finish("cricket", stars, runs, won ? "जीत गए! 🏆" : `${runs} रन बने`,
-            won ? `${balls} गेंद बाकी रहते टारगेट पूरा। अगला टारगेट थोड़ा बड़ा होगा।` : `टारगेट ${target} था। गेंद को पीले घेरे तक आने दो, फिर मारो।`);
+          finish("cricket", stars, runs, won ? "You won! 🏆" : `You scored ${runs}`,
+            won ? `Target reached! Balls left: ${balls}. The next target will be a little higher.` : `The target was ${target}. Wait for the ball to reach the yellow circle, then hit.`);
           return;
         }
         state = "wait"; clock = 0;
@@ -219,7 +210,7 @@ function cricket(stage) {
   return () => { over = true; cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey); };
 }
 
-/* ---------- 2. गणित ---------- */
+/* ---------- Maths ---------- */
 function makeSum(kind, level) {
   const k = kind === "mix" ? ["add", "table", "div"][rand(0, 2)] : kind;
   if (k === "add") {
@@ -236,8 +227,8 @@ function sumOptions(ans) {
   return shuffle([...opts]);
 }
 function maths(stage) {
-  const KINDS = { mix: "सब मिक्स", add: "जोड़-घटाव", table: "पहाड़े", div: "भाग" };
-  stage.innerHTML = `<div class="panel"><p class="big">क्या खेलोगे?</p><p>लगातार सही जवाब दोगे तो सवाल मुश्किल होंगे और पॉइंट ज़्यादा मिलेंगे।</p>
+  const KINDS = { mix: "Mix", add: "Add and subtract", table: "Times tables", div: "Division" };
+  stage.innerHTML = `<div class="panel"><p class="big">What will you play?</p><p>Keep getting them right and the sums get harder, but give more points.</p>
     <div class="row">${Object.entries(KINDS).map(([k, v]) => `<button class="btn" data-k="${k}">${v}</button>`).join("")}</div></div>`;
   let tick, wait;
   stage.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => play(b.dataset.k)));
@@ -245,7 +236,7 @@ function maths(stage) {
   function play(kind) {
     let score = 0, streak = 0, right = 0;
     const end = Date.now() + 60000;
-    stage.innerHTML = `<div class="hud"><span id="mScore">पॉइंट 0</span><span id="mStreak"></span></div>
+    stage.innerHTML = `<div class="hud"><span id="mScore">Points 0</span><span id="mStreak"></span></div>
       <div class="timer"><i id="mTime"></i></div>
       <div class="panel"><div class="question sum" id="mQ" aria-live="polite"></div><div class="options" id="mO"></div></div>`;
     const ask = () => {
@@ -259,29 +250,29 @@ function maths(stage) {
         const ok = +b.textContent === ans;
         if (ok) { score += level + 1; streak++; right++; beep(500 + Math.min(streak, 12) * 40); }
         else { b.classList.add("wrong"); streak = 0; oops(); }
-        $("mScore").textContent = `पॉइंट ${score}`;
-        $("mStreak").textContent = streak >= 3 ? `🔥 ${streak} लगातार` : "";
+        $("mScore").textContent = `Points ${score}`;
+        $("mStreak").textContent = streak >= 3 ? `🔥 ${streak} in a row` : "";
         wait = setTimeout(ask, ok ? 250 : 1200);
       }));
     };
     tick = setInterval(() => {
       const left = Math.max(0, end - Date.now());
       $("mTime").style.transform = `scaleX(${left / 60000})`;
-      if (!left) finish("maths", score >= 25 ? 3 : score >= 14 ? 2 : score >= 5 ? 1 : 0, score, `${score} पॉइंट`,
-        `${right} सवाल सही किए। 3 सितारों के लिए 25 पॉइंट चाहिए।`);
+      if (!left) finish("maths", score >= 25 ? 3 : score >= 14 ? 2 : score >= 5 ? 1 : 0, score, `${score} points`,
+        `Correct answers: ${right}. You need 25 points for 3 stars.`);
     }, 100);
     ask();
   }
   return () => { clearInterval(tick); clearTimeout(wait); };
 }
 
-/* ---------- 3. साँप ---------- */
+/* ---------- Snake ---------- */
 function snake(stage) {
-  stage.innerHTML = `<div class="hud"><span id="sScore">आम 0</span><span>रिकॉर्ड ${slot("snake").best}</span></div>
-    <canvas id="sv" width="680" height="520" aria-label="साँप का मैदान"></canvas>
-    <div class="pad"><i></i><button data-d="0,-1" aria-label="ऊपर">▲</button><i></i>
-      <button data-d="-1,0" aria-label="बाएँ">◀</button><button data-d="0,1" aria-label="नीचे">▼</button><button data-d="1,0" aria-label="दाएँ">▶</button></div>
-    <p class="hint">तीर वाले बटन दबाओ या स्क्रीन पर स्वाइप करो। दीवार के पार निकल सकते हो!</p>`;
+  stage.innerHTML = `<div class="hud"><span id="sScore">Mangoes 0</span><span>Best ${slot("snake").best}</span></div>
+    <canvas id="sv" width="680" height="520" aria-label="Snake board"></canvas>
+    <div class="pad"><i></i><button data-d="0,-1" aria-label="Up">▲</button><i></i>
+      <button data-d="-1,0" aria-label="Left">◀</button><button data-d="0,1" aria-label="Down">▼</button><button data-d="1,0" aria-label="Right">▶</button></div>
+    <p class="hint">Press the arrows or swipe on the board. You can go through the walls!</p>`;
   const W = 17, H = 13, S = 40, cv = $("sv"), c = cv.getContext("2d");
   let body = [[5, 6], [4, 6], [3, 6]], dir = [1, 0], turns = [], food, score = 0, timer, started = false, touch = null;
   const at = (p, q) => p[0] === q[0] && p[1] === q[1];
@@ -302,7 +293,7 @@ function snake(stage) {
       c.fillStyle = "#fff"; c.beginPath(); c.arc(ex, ey, 6, 0, 7); c.fill();
       c.fillStyle = "#111"; c.beginPath(); c.arc(ex + dx * 2, ey + dy * 2, 3, 0, 7); c.fill();
     }
-    if (!started) { c.fillStyle = "#1d1b4b"; c.font = "800 38px 'Baloo 2','Nirmala UI',sans-serif"; c.fillText("कोई भी तीर दबाओ", 340, 130); }
+    if (!started) { c.fillStyle = "#1d1b4b"; c.font = "800 38px 'Baloo 2','Nirmala UI',sans-serif"; c.fillText("Press any arrow", 340, 130); }
   }
   function move() {
     dir = turns.shift() || dir;
@@ -311,11 +302,11 @@ function snake(stage) {
     if (!eats) body.pop();
     if (body.some((p) => at(p, head))) {
       oops();
-      finish("snake", score >= 20 ? 3 : score >= 10 ? 2 : score >= 4 ? 1 : 0, score, `${score} आम खाए`, "अपनी ही पूँछ काट ली! 3 सितारों के लिए 20 आम चाहिए।");
+      finish("snake", score >= 20 ? 3 : score >= 10 ? 2 : score >= 4 ? 1 : 0, score, `Mangoes eaten: ${score}`, "You bit your own tail! You need 20 mangoes for 3 stars.");
       return;
     }
     body.unshift(head);
-    if (eats) { score++; beep(620); $("sScore").textContent = `आम ${score}`; place(); }
+    if (eats) { score++; beep(620); $("sScore").textContent = `Mangoes ${score}`; place(); }
     paint();
     timer = setTimeout(move, Math.max(80, 170 - score * 4));
   }
@@ -339,29 +330,29 @@ function snake(stage) {
   return () => { clearTimeout(timer); document.removeEventListener("keydown", onKey); };
 }
 
-/* ---------- 5. जोड़ी ---------- */
+/* ---------- Memory ---------- */
 function memory(stage) {
   const pics = shuffle(["🚀", "🦖", "🏏", "🍕", "🐯", "⚽", "🎸", "🦄", "🤖", "🐙", "🥭", "🚂"]).slice(0, 8);
   const deck = shuffle([...pics, ...pics]);
   let up = [], moves = 0, found = 0, wait;
-  stage.innerHTML = `<div class="hud"><span id="mvs">चाल 0</span><span id="fnd">जोड़ी 0 / 8</span></div>
-    <div class="cards">${deck.map((p, i) => `<button class="card" aria-label="कार्ड ${i + 1}"><span>${p}</span></button>`).join("")}</div>
-    <p class="hint">दो कार्ड खोलो। एक जैसे निकले तो जोड़ी तुम्हारी!</p>`;
+  stage.innerHTML = `<div class="hud"><span id="mvs">Moves 0</span><span id="fnd">Pairs 0 / 8</span></div>
+    <div class="cards">${deck.map((p, i) => `<button class="card" aria-label="Card ${i + 1}"><span>${p}</span></button>`).join("")}</div>
+    <p class="hint">Turn over two cards. If they match, the pair is yours!</p>`;
   const cards = [...stage.querySelectorAll(".card")];
   cards.forEach((card, i) => (card.onclick = () => {
     if (up.length === 2 || card.classList.contains("open")) return;
     card.classList.add("open"); card.setAttribute("aria-label", deck[i]); up.push(i); beep(440, 0.06);
     if (up.length < 2) return;
-    $("mvs").textContent = `चाल ${++moves}`;
+    $("mvs").textContent = `Moves ${++moves}`;
     const [a, b] = up;
     if (deck[a] === deck[b]) {
       cards[a].classList.add("done"); cards[b].classList.add("done"); up = []; beep(700, 0.2);
-      $("fnd").textContent = `जोड़ी ${++found} / 8`;
+      $("fnd").textContent = `Pairs ${++found} / 8`;
       if (found === 8) wait = setTimeout(() => finish("memory", moves <= 13 ? 3 : moves <= 19 ? 2 : 1, 100 - moves,
-        `${moves} चाल में पूरा!`, "3 सितारों के लिए 13 या उससे कम चाल चाहिए।"), 700);
+        `Done in ${moves} moves!`, "Finish in 13 moves or fewer for 3 stars."), 700);
     } else {
       wait = setTimeout(() => {
-        for (const k of [a, b]) { cards[k].classList.remove("open"); cards[k].setAttribute("aria-label", `कार्ड ${k + 1}`); }
+        for (const k of [a, b]) { cards[k].classList.remove("open"); cards[k].setAttribute("aria-label", `Card ${k + 1}`); }
         up = [];
       }, 850);
     }
@@ -369,17 +360,17 @@ function memory(stage) {
   return () => clearTimeout(wait);
 }
 
-/* ---------- 6. चित्र ---------- */
+/* ---------- Drawing ---------- */
 function draw(stage) {
-  const IDEAS = ["उड़ने वाली साइकिल", "चाँद पर क्रिकेट मैच", "10 आँखों वाला दोस्ताना एलियन", "पानी के अंदर स्कूल", "चश्मा पहने हुए डायनासोर", "आइसक्रीम का पहाड़", "अपना खुद का सुपरहीरो", "रोबोट जो होमवर्क करता है", "बादलों पर बना घर", "हाथी जो स्केटबोर्ड चलाए"];
+  const IDEAS = ["a flying bicycle", "a cricket match on the Moon", "a friendly alien with 10 eyes", "a school under the sea", "a dinosaur wearing glasses", "a mountain of ice cream", "your very own superhero", "a robot doing homework", "a house on the clouds", "an elephant on a skateboard"];
   const COLORS = ["#1b1b1b", "#e53935", "#ff8a1f", "#ffd21f", "#2faa55", "#2f8fe8", "#8e44d6", "#f06ba8", "#8a5a33", "#ffffff"];
-  const NAMES = ["काला", "लाल", "नारंगी", "पीला", "हरा", "नीला", "बैंगनी", "गुलाबी", "भूरा", "रबर"];
-  stage.innerHTML = `<div class="hud"><span id="idea"></span><button class="btn small plain" id="newIdea">दूसरा चैलेंज</button></div>
-    <canvas id="dv" width="960" height="680" aria-label="चित्र बनाने की जगह"></canvas>
+  const NAMES = ["Black", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Brown", "Eraser"];
+  stage.innerHTML = `<div class="hud"><span id="idea"></span><button class="btn small plain" id="newIdea">New idea</button></div>
+    <canvas id="dv" width="960" height="680" aria-label="Drawing area"></canvas>
     <div class="row">${COLORS.map((c, i) => `<button class="swatch" style="background:${c}" data-c="${c}" aria-label="${NAMES[i]}" title="${NAMES[i]}" aria-pressed="${i === 0}"></button>`).join("")}</div>
-    <div class="row"><label>मोटाई <input type="range" id="size" min="4" max="60" value="12"></label>
-      <button class="btn plain" id="undo">वापस</button><button class="btn plain" id="clear">सब मिटाओ</button><button class="btn" id="keep">चित्र सेव करो</button></div>
-    <p class="hint" id="dMsg">सफ़ेद रंग रबर का काम करता है। हर सेव किए चित्र पर एक सितारा!</p>`;
+    <div class="row"><label>Brush size <input type="range" id="size" min="4" max="60" value="12"></label>
+      <button class="btn plain" id="undo">Undo</button><button class="btn plain" id="clear">Clear all</button><button class="btn" id="keep">Save picture</button></div>
+    <p class="hint" id="dMsg">White works as an eraser. Get a star for every picture you save!</p>`;
   const cv = $("dv"), c = cv.getContext("2d");
   let color = COLORS[0], pen = null, dirty = false;
   const history = [];
@@ -387,7 +378,7 @@ function draw(stage) {
   const remember = () => { history.push(c.getImageData(0, 0, 960, 680)); if (history.length > 12) history.shift(); };
   const idea = () => {
     const old = $("idea").textContent;
-    let t; do t = "बनाओ: " + IDEAS[rand(0, IDEAS.length - 1)]; while (t === old);
+    let t; do t = "Draw " + IDEAS[rand(0, IDEAS.length - 1)]; while (t === old);
     $("idea").textContent = t;
   };
   const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 960 / r.width, (e.clientY - r.top) * 680 / r.height]; };
@@ -395,7 +386,7 @@ function draw(stage) {
   cv.onpointerdown = (e) => {
     if (pen) return;
     remember(); pen = { id: e.pointerId, p: pos(e) }; dirty = true; line(pen.p, pen.p);
-    try { cv.setPointerCapture(e.pointerId); } catch { /* ठीक है */ }
+    try { cv.setPointerCapture(e.pointerId); } catch { /* fine without capture */ }
   };
   cv.onpointermove = (e) => { if (pen && pen.id === e.pointerId) { const p = pos(e); line(pen.p, p); pen.p = p; } };
   cv.onpointerup = cv.onpointercancel = (e) => { if (pen && pen.id === e.pointerId) pen = null; };
@@ -407,18 +398,18 @@ function draw(stage) {
   $("undo").onclick = () => { const h = history.pop(); if (h) c.putImageData(h, 0, 0); };
   $("clear").onclick = () => { remember(); blank(); dirty = false; };
   $("keep").onclick = () => {
-    if (!dirty) { $("dMsg").textContent = "पहले कुछ नया बनाओ, फिर सेव करो!"; return; }
+    if (!dirty) { $("dMsg").textContent = "Draw something new first, then save!"; return; }
     const a = document.createElement("a");
-    a.href = cv.toDataURL("image/png"); a.download = "parth-chitra.png"; a.click();
+    a.href = cv.toDataURL("image/png"); a.download = "parth-drawing.png"; a.click();
     const s = slot("draw");
     s.best++; s.stars = Math.min(3, s.best); dirty = false; store(); yay();
     $("gameStars").textContent = starText(s.stars);
-    $("dMsg").textContent = "वाह! चित्र डाउनलोड में सेव हो गया।";
+    $("dMsg").textContent = "Wow! Your picture is saved in Downloads.";
   };
   blank(); idea();
 }
 
-/* ---------- शुरू ---------- */
+/* ---------- Start ---------- */
 $("wheelSpin").innerHTML = `<circle cx="120" cy="115" r="92" fill="none" stroke="#ffc53d" stroke-width="5"/>` +
   Array.from({ length: 8 }, (_, i) => {
     const a = i * Math.PI / 4, x = 120 + 92 * Math.cos(a), y = 115 + 92 * Math.sin(a);
