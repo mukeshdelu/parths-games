@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1d1b4b">
+<title>पार्थ का मेला</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎡</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="home">
+  <header class="fair">
+    <div class="fair-text">
+      <h1>पार्थ का मेला</h1>
+      <p>हर खेल में 3 सितारे जीतो और मेला चैंपियन बनो!</p>
+      <p class="total"><span id="totalStars">0</span> ⭐ <span id="rank"></span></p>
+    </div>
+    <svg class="wheel" viewBox="0 0 240 250" aria-hidden="true">
+      <path d="M120 115 70 245M120 115l50 130M55 245h130" stroke="#8f8bd8" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <g id="wheelSpin"></g>
+      <circle cx="120" cy="115" r="11" fill="#ffc53d"/>
+    </svg>
+  </header>
+  <section class="versus">
+    <canvas id="poster" width="640" height="300" aria-hidden="true"></canvas>
+    <div>
+      <h2>रिद्धि और पार्थ की लड़ाई</h2>
+      <p>एक तरफ़ पार्थ, एक तरफ़ रिद्धि। साथ में खेलो या कंप्यूटर से भिड़ो!</p>
+      <div class="row" id="vsLinks"></div>
+    </div>
+  </section>
+  <a class="daily" href="#daily"><span aria-hidden="true">📅</span><span><strong>आज का चैलेंज</strong><br><span id="dailyText"></span></span></a>
+  <h2 class="zone">दिमाग के खेल</h2>
+  <section id="brain" class="stalls"></section>
+  <h2 class="zone">मस्ती के खेल</h2>
+  <section id="fun" class="stalls"></section>
+</main>
+
+<main id="game" hidden>
+  <div class="bar">
+    <a class="btn small" href="#">← मेला</a>
+    <h2 id="gameTitle"></h2>
+    <span id="gameStars" class="stars"></span>
+  </div>
+  <div id="stage"></div>
+</main>
+
+<script src="questions.js"></script>
+<script src="brain.js"></script>
+<script src="battle.js"></script>
+<script src="games.js"></script>
+</body>
+</html>
